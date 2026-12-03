@@ -859,6 +859,337 @@ program
       console.log(t('lang.saved', { language: languageName() }));
     }),
   );
+
+addDeviceOption(
+  program
+    .command('verify')
+    .description(t('cmd.verify'))
+    .option('--type <type>', 'settings | packages | all', 'all')
+    .option('--group <group>', 'only rules in this group')
+    .option('--only <ids>', 'comma separated rule ids to include')
+    .option('--strict', 'exit 1 when any rule is not in the requested state'),
+).action(
+  guard(async (options, command) => {
+    const device = await deviceFor(command);
+    console.log(c.dim(formatDevice(device)));
+
+    const { selected, warnings } = selectRules(loadRules(), device, {
+      type: options.type,
+      group: options.group,
+      only: options.only,
+    });
+    const ctx = { root: device.root, packages: await packageContext(device.serial, selected) };
+
+    const counts = { match: 0, mismatch: 0, missing: 0, unreadable: 0 };
+    const rows = [];
+    for (const rule of selected) {
+      const state = await evaluateRule(device.serial, ctx, rule);
+      let result;
+      if (state.status === 'applied') {
+        counts.match += 1;
+        result = c.green(t('verify.match'));
+      } else if (state.status === 'pending') {
+        counts.mismatch += 1;
+        result = c.yellow(t('verify.mismatch'));
+      } else if (state.status === 'not-installed') {
+        counts.missing += 1;
+        result = c.dim(t('verify.missing'));
+      } else {
+        counts.unreadable += 1;
+        result = c.red(t('verify.unreadable'));
+      }
+      rows.push([rule.id, ruleWanted(rule), describeValue(state.current), result]);
+    }
+
+    console.log(heading(`${t('verify.header')} (${rows.length})`));
+    if (rows.length) {
+      console.log(
+        table(
+          [t('verify.col.rule'), t('verify.col.expected'), t('verify.col.device'), t('verify.col.result')],
+          rows,
+        ),
+      );
+    }
+    console.log(`\n${t('verify.summary', counts)}`);
+    // A rule whose app is not installed is neutral, not a failure: most
+    // debloat rules simply do not exist on every ROM.
+    const problems = counts.mismatch + counts.unreadable;
+    if (!problems) console.log(c.green(t('verify.allGood')));
+    if (warnings.length) printUnsupported(warnings);
+
+    if (options.strict && problems) {
+      console.log(c.red(t('verify.strict', { count: problems })));
+      process.exitCode = 1;
+    }
+  }),
+);
+
+addDeviceOption(
+  program.command('info <rule>').description(t('cmd.info')),
+).action(
+  guard(async (ruleId, options, command) => {
+    const device = await deviceFor(command);
+    const rule = loadRules().find((entry) => entry.id === ruleId);
+    if (!rule) throw new Error(t('info.notFound', { id: ruleId }));
+
+    const reason = incompatibility(rule, device);
+    const ctx = { root: device.root, packages: await packageContext(device.serial, [rule]) };
+    const state = reason
+      ? { status: 'unsupported', current: null, detail: reason }
+      : await evaluateRule(device.serial, ctx, rule);
+
+    console.log(heading(t('info.header', { id: rule.id })));
+    console.log(`  ${c.bold(rule.name || rule.id)}`);
+    console.log(bullet(`${t('info.type')}: ${t(`type.${rule.type}`)}`));
+    console.log(bullet(`${t('info.group')}: ${rule.groupLabel || rule.group || c.dim('-')}`));
+    console.log(bullet(`${t('info.risk')}: ${riskText(rule.risk)}`));
+    console.log(bullet(`${t('info.target')}: ${ruleTarget(rule)}`));
+    console.log(bullet(`${t('info.value')}: ${ruleWanted(rule)}`));
+    console.log(bullet(`${t('info.current')}: ${describeValue(state.current)}`));
+    console.log(
+      bullet(
+        `${t('info.state')}: ${statusText(state.status)}${state.detail ? c.dim(` - ${state.detail}`) : ''}`,
+      ),
+    );
+    console.log(heading(t('info.why')));
+    console.log(`  ${rule.why || c.dim('-')}`);
+    console.log(c.dim(t('info.device', { device: `${device.manufacturer} ${device.model} (${device.serial})` })));
+  }),
+);
+
+addDeviceOption(
+  program.command('shell <command...>').description(t('cmd.shell')),
+).action(
+  guard(async (words, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const result = await shell(device.serial, words);
+    if (result.out.trim()) process.stdout.write(`${result.out.trimEnd()}\n`);
+    if (result.err?.trim()) process.stderr.write(`${result.err.trimEnd()}\n`);
+    if (!result.ok) {
+      console.error(c.red(result.message || 'shell command failed'));
+      process.exitCode = 1;
+    }
+  }),
+);
+
+addDeviceOption(
+  program
+    .command('install <apk>')
+    .description(t('cmd.install'))
+    .option('--no-replace', 'do not replace an existing installation')
+    .option('-g, --grant', 'grant all runtime permissions')
+    .option('-d, --downgrade', 'allow a version downgrade')
+    .option('-t, --test', 'allow test packages'),
+).action(
+  guard(async (apk, options, command) => {
+    if (!existsSync(apk)) throw new Error(`APK not found: ${apk}`);
+    const device = await resolveDevice(serialOf(command));
+    const result = await installApk(device.serial, apk, {
+      replace: options.replace,
+      grant: options.grant,
+      downgrade: options.downgrade,
+      test: options.test,
+    });
+    if (!result.ok) throw new Error(result.message);
+    console.log(`${c.green('ok')} ${t('adb.installDone', { path: apk })}`);
+  }),
+);
+
+addDeviceOption(
+  program
+    .command('uninstall <package>')
+    .description(t('cmd.uninstall'))
+    .option('-k, --keep-data', 'keep app data and cache')
+    .option('--user <id>', 'uninstall for this user id')
+    .option('-y, --yes', 'skip the confirmation prompt'),
+).action(
+  guard(async (packageName, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    if (!options.yes && !program.opts().yes) {
+      const ok = await askYesNo(t('adb.uninstallConfirm', { package: packageName }));
+      if (!ok) {
+        console.log('Nothing changed.');
+        return;
+      }
+    }
+    const result = await uninstallPackage(device.serial, packageName, {
+      keepData: options.keepData,
+      user: options.user ?? null,
+    });
+    if (!result.ok) throw new Error(result.message);
+    console.log(`${c.green('ok')} ${t('adb.uninstallDone', { package: packageName })}`);
+  }),
+);
+
+addDeviceOption(
+  program.command('push <local> <remote>').description(t('cmd.push')),
+).action(
+  guard(async (local, remote, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const result = await pushFile(device.serial, local, remote);
+    if (!result.ok) throw new Error(result.message);
+    console.log(c.green(t('adb.pushed', { local, remote })));
+  }),
+);
+
+addDeviceOption(
+  program.command('pull <remote> [local]').description(t('cmd.pull')),
+).action(
+  guard(async (remote, local, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const target = local || '.';
+    const result = await pullFile(device.serial, remote, target);
+    if (!result.ok) throw new Error(result.message);
+    console.log(c.green(t('adb.pulled', { remote, local: target })));
+  }),
+);
+
+addDeviceOption(
+  program.command('screenshot [file]').description(t('cmd.screenshot')),
+).action(
+  guard(async (file, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const target =
+      file ||
+      join(
+        process.cwd(),
+        `screenshot-${device.serial}-${new Date().toISOString().replace(/[:.]/g, '-')}.png`,
+      );
+    const result = await screenshot(device.serial, target);
+    if (!result.ok) throw new Error(result.message || t('adb.screenshotEmpty'));
+    console.log(
+      `${c.green('ok')} ${t('adb.screenshotDone', {
+        file: target,
+        size: Math.max(1, Math.round(result.bytes / 1024)),
+      })}`,
+    );
+  }),
+);
+
+addDeviceOption(
+  program
+    .command('logcat [filters...]')
+    .description(t('cmd.logcat'))
+    .option('-n, --lines <n>', 'how many recent lines to print', '200'),
+).action(
+  guard(async (filters, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const result = await logcat(device.serial, { lines: options.lines, filters });
+    if (!result.ok) throw new Error(result.message);
+    if (!result.out.trim()) {
+      console.log(t('adb.logEmpty'));
+      return;
+    }
+    process.stdout.write(`${result.out.trimEnd()}\n`);
+  }),
+);
+
+addDeviceOption(
+  program.command('keyevent <key>').description(t('cmd.keyevent')),
+).action(
+  guard(async (key, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const result = await sendKey(device.serial, key);
+    if (!result.ok) throw new Error(result.message);
+    console.log(c.green(t('adb.keySent', { key })));
+  }),
+);
+
+addDeviceOption(
+  program
+    .command('reboot [mode]')
+    .description(t('cmd.reboot'))
+    .option('-y, --yes', 'skip the confirmation prompt'),
+).action(
+  guard(async (mode, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const wanted = (mode || 'system').toLowerCase();
+    if (!REBOOT_MODES.includes(wanted)) {
+      throw new Error(`Unknown reboot mode "${mode}". Use ${REBOOT_MODES.join(', ')}.`);
+    }
+    if (!options.yes && !program.opts().yes) {
+      const ok = await askYesNo(
+        t('adb.rebootConfirm', { device: `${device.model || device.serial}` }),
+      );
+      if (!ok) {
+        console.log('Nothing changed.');
+        return;
+      }
+    }
+    const result = await reboot(device.serial, wanted);
+    if (!result.ok) throw new Error(result.message);
+    console.log(`${c.green('ok')} ${t('adb.rebootScheduled', { mode: wanted })}`);
+  }),
+);
+
+addDeviceOption(
+  program.command('tcpip [port]').description(t('cmd.tcpip')),
+).action(
+  guard(async (port, options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const result = await tcpip(device.serial, port || 5555);
+    if (!result.ok) throw new Error(result.message);
+    console.log(c.green(t('adb.tcpip', { port: port || 5555 })));
+  }),
+);
+
+addDeviceOption(program.command('usb').description(t('cmd.usb'))).action(
+  guard(async (options, command) => {
+    const device = await resolveDevice(serialOf(command));
+    const result = await usb(device.serial);
+    if (!result.ok) throw new Error(result.message);
+    console.log(c.green(t('adb.usb')));
+  }),
+);
+
+program
+  .command('connect <target>')
+  .description(t('cmd.connect'))
+  .action(
+    guard(async (target) => {
+      const result = await connect(target);
+      if (!result.ok) throw new Error(result.message);
+      console.log(c.green(t('adb.connected', { target })));
+    }),
+  );
+
+program
+  .command('disconnect [target]')
+  .description(t('cmd.disconnect'))
+  .action(
+    guard(async (target) => {
+      const result = await disconnect(target);
+      if (!result.ok) throw new Error(result.message);
+      console.log(c.green(t('adb.disconnected', { target: target || 'all' })));
+    }),
+  );
+
+program
+  .command('adb [args...]')
+  .description(t('cmd.adb'))
+  .helpOption(false)
+  .allowUnknownOption(true)
+  .allowExcessArguments(true)
+  .action(
+    guard(async (args, options, command) => {
+      const result = await rawAdb(command.args);
+      if (result.out) process.stdout.write(result.out);
+      if (result.err) process.stderr.write(result.err);
+      if (!result.ok) {
+        console.error(c.red(result.message));
+        process.exitCode = 1;
+      }
+    }),
+  );
+
+// No subcommand: open the UI, the way `codex` and `opencode` do.
+program.action(
+  guard(async () => {
+    if (!getAdbBinary()) await configureAdb();
+    await startUi({ probeSu: Boolean(program.opts().root) });
+  }),
+);
+
 export async function run(argv) {
   await program.parseAsync(argv);
 }
