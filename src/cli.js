@@ -8,6 +8,7 @@ import { AdbError, getAdbBinary, listDevices, resolveDevice, setAdbBinary, shell
 import { bundledAdbPath, resolveAdb } from './adbLocate.js';
 import { adbVersion } from './adbInstall.js';
 import { scanDevice, formatDevice } from './device.js';
+import { readBattery, renderFetch } from './fastfetch.js';
 import {
   incompatibility,
   loadProfiles,
@@ -266,6 +267,7 @@ const NEEDS_ADB = new Set([
   'scan',
   'list',
   'status',
+  'fastfetch',
   'verify',
   'info',
   'apply',
@@ -493,6 +495,19 @@ addDeviceOption(
     if (counts.unavailable) parts.push(c.red(`${counts.unavailable} unreadable`));
     console.log(`\n${parts.join(', ')}`);
     if (warnings.length) printUnsupported(warnings);
+  }),
+);
+
+addDeviceOption(
+  program
+    .command('fastfetch')
+    .alias('ff')
+    .description(t('cmd.fastfetch')),
+).action(
+  guard(async (options, command) => {
+    const device = await deviceFor(command);
+    const battery = await readBattery(device.serial);
+    process.stdout.write(`${renderFetch(device, { battery })}\n`);
   }),
 );
 
