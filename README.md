@@ -181,6 +181,35 @@ node bin/adbtune.js info clock-seconds
 read from the phone, the risk, the group and whether the rule fits this device.
 The same panel opens with `i` on a selected row in the UI.
 
+## fastfetch
+
+`adbtune fastfetch` (alias `ff`) prints a fetch-style summary of the attached
+phone next to the logo of its brand — Xiaomi, Samsung, HUAWEI, nothing and so
+on — instead of the generic Android robot:
+
+```text
+██╗  ██╗██╗ █████╗  ██████╗ ███╗   ███╗██╗  u0_a232@zeus
+╚██╗██╔╝██║██╔══██╗██╔═══██╗████╗ ████║██║  OS       Android 13 (SDK 33)
+ ╚███╔╝ ██║███████║██║   ██║██╔████╔██║██║  Device   Xiaomi 2201117TY (zeus)
+ ██╔██╗ ██║██╔══██║██║   ██║██║╚██╔╝██║██║  Brand    Redmi
+██╔╝ ██╗██║██║  ██║╚██████╔╝██║ ╚═╝ ██║██║  ROM      MIUI V14.0.4.0
+╚═╝  ╚═╝╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚═╝  Root     no
+                                            Shell    u0_a232 (uid 10232)
+                                            Battery  87% (31°C)
+                                            Serial   2201117TY
+```
+
+The brand is matched from `ro.product.brand` and `ro.product.manufacturer`,
+with aliases (`redmi`/`poco` → Xiaomi, `iqoo` → vivo) and an Android fallback
+for phones without their own art. On a terminal too narrow for both columns
+the logo stacks on top. The battery line comes from a single
+`dumpsys battery` call.
+
+The wordmarks in `data/logos/` were generated with the
+[Asciified](https://asciified.thelicato.io/) ASCII art generator using its
+figlet fonts; the Android fallback art is taken from the
+[fastfetch](https://github.com/fastfetch-cli/fastfetch) project (MIT).
+
 ## Languages
 
 The visual interface, command descriptions, rule names and rationales, and the
