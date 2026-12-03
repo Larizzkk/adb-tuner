@@ -1,0 +1,336 @@
+[
+  {
+    "id": "fb-katana",
+    "type": "package",
+    "name": "Facebook",
+    "package": "com.facebook.katana",
+    "risk": "medium",
+    "group": "social",
+    "why": "Many OEMs preload it as a system app. Disabling is reversible; other apps that use Facebook login will lose it."
+  },
+  {
+    "id": "fb-appmanager",
+    "type": "package",
+    "name": "Facebook App Manager",
+    "package": "com.facebook.appmanager",
+    "risk": "low",
+    "group": "social",
+    "why": "Silent updater service with no visible UI; safe to switch off if Facebook itself is disabled."
+  },
+  {
+    "id": "fb-services",
+    "type": "package",
+    "name": "Facebook Services",
+    "package": "com.facebook.services",
+    "risk": "low",
+    "group": "social",
+    "why": "Background helper for the preloaded Facebook stack."
+  },
+  {
+    "id": "fb-system",
+    "type": "package",
+    "name": "Facebook System",
+    "package": "com.facebook.system",
+    "risk": "low",
+    "group": "social",
+    "why": "Installer stub that can silently re-add the app; disabling it keeps the rest disabled."
+  },
+  {
+    "id": "google-meet",
+    "type": "package",
+    "name": "Google Meet (Duo)",
+    "package": "com.google.android.apps.tachyon",
+    "risk": "low",
+    "brands": ["google", "samsung", "xiaomi", "redmi", "poco", "oneplus", "oppo", "realme", "motorola", "nothing"],
+    "group": "google-apps",
+    "why": "Video calling app that is preinstalled rather than chosen."
+  },
+  {
+    "id": "google-tv",
+    "type": "package",
+    "name": "Google TV / Play Movies",
+    "package": "com.google.android.videos",
+    "risk": "low",
+    "brands": ["google", "samsung", "xiaomi", "redmi", "poco", "oneplus", "oppo", "realme", "motorola", "nothing"],
+    "group": "google-apps",
+    "why": "Storefront app; the Play Store keeps working without it."
+  },
+  {
+    "id": "google-news",
+    "type": "package",
+    "name": "Google News",
+    "package": "com.google.android.apps.magazines",
+    "risk": "low",
+    "brands": ["google", "samsung", "xiaomi", "redmi", "poco", "oneplus", "oppo", "realme", "motorola", "nothing"],
+    "group": "google-apps",
+    "why": "Newsstand leftovers; often present but never opened."
+  },
+  {
+    "id": "samsung-bixby-agent",
+    "type": "package",
+    "name": "Bixby Voice",
+    "package": "com.samsung.android.bixby.agent",
+    "risk": "medium",
+    "brands": ["samsung"],
+    "group": "assistant",
+    "why": "Disables voice Bixby. The side-button mapping may complain until you remap it."
+  },
+  {
+    "id": "samsung-bixby-wakeup",
+    "type": "package",
+    "name": "Bixby wake-up service",
+    "package": "com.samsung.android.bixby.wakeup",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "assistant",
+    "why": "Always-listening hotword service for Bixby."
+  },
+  {
+    "id": "samsung-free",
+    "type": "package",
+    "name": "Samsung Free",
+    "package": "com.samsung.android.app.spage",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "The leftmost home screen panel; the panel disappears with it."
+  },
+  {
+    "id": "samsung-game-launcher",
+    "type": "package",
+    "name": "Game Launcher",
+    "package": "com.samsung.android.game.gamehome",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "Launcher overlay for installed games; games still start from the app drawer."
+  },
+  {
+    "id": "samsung-game-tools",
+    "type": "package",
+    "name": "Game Booster",
+    "package": "com.samsung.android.game.gametools",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "In-game overlay and auto performance tuning."
+  },
+  {
+    "id": "samsung-members",
+    "type": "package",
+    "name": "Samsung Members",
+    "package": "com.samsung.android.voc",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "Support and diagnostics app; nothing else depends on it."
+  },
+  {
+    "id": "samsung-tips",
+    "type": "package",
+    "name": "Samsung Tips",
+    "package": "com.samsung.android.app.tips",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "Onboarding tips that keep resurfacing after updates."
+  },
+  {
+    "id": "samsung-ar-zone",
+    "type": "package",
+    "name": "AR Zone",
+    "package": "com.samsung.android.arzone",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "Camera AR doodles and avatars; the camera app handles their absence."
+  },
+  {
+    "id": "samsung-kids-installer",
+    "type": "package",
+    "name": "Kids Mode installer",
+    "package": "com.samsung.android.kidsinstaller",
+    "risk": "low",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "Downloader stub, not the mode itself."
+  },
+  {
+    "id": "samsung-edge-panels",
+    "type": "package",
+    "name": "Edge panels",
+    "package": "com.samsung.android.app.cocktailbarservice",
+    "risk": "medium",
+    "brands": ["samsung"],
+    "group": "oem-apps",
+    "why": "Removes the edge swipe panel; some One UI features link into it."
+  },
+  {
+    "id": "miui-analytics",
+    "type": "package",
+    "name": "MIUI Analytics",
+    "package": "com.miui.analytics",
+    "risk": "low",
+    "brands": ["xiaomi", "redmi", "poco"],
+    "group": "telemetry",
+    "why": "Usage statistics uploader. Xiaomi's own telemetry switches do not cover it on older builds."
+  },
+  {
+    "id": "miui-msa",
+    "type": "package",
+    "name": "MSA (MIUI ad SDK)",
+    "package": "com.miui.msa.global",
+    "risk": "low",
+    "brands": ["xiaomi", "redmi", "poco"],
+    "group": "telemetry",
+    "why": "The ad identifier service behind MIUI system ads."
+  },
+  {
+    "id": "miui-getapps",
+    "type": "package",
+    "name": "GetApps store",
+    "package": "com.xiaomi.mipicks",
+    "risk": "medium",
+    "brands": ["xiaomi", "redmi", "poco"],
+    "group": "oem-store",
+    "why": "Second app store. Disabling stops its background updates and recommendations."
+  },
+  {
+    "id": "mi-browser",
+    "type": "package",
+    "name": "Mi Browser",
+    "package": "com.mi.globalbrowser",
+    "risk": "medium",
+    "brands": ["xiaomi", "redmi", "poco"],
+    "group": "oem-apps",
+    "why": "System browser; links open in whichever browser you install instead."
+  },
+  {
+    "id": "miui-feedback",
+    "type": "package",
+    "name": "Services & feedback",
+    "package": "com.miui.miservice",
+    "risk": "low",
+    "brands": ["xiaomi", "redmi", "poco"],
+    "group": "oem-apps",
+    "why": "Feedback and service-menu front end."
+  },
+  {
+    "id": "miui-game-center",
+    "type": "package",
+    "name": "Mi Games",
+    "package": "com.xiaomi.glgm",
+    "risk": "low",
+    "brands": ["xiaomi", "redmi", "poco"],
+    "group": "oem-store",
+    "why": "Game storefront that pushes install suggestions."
+  },
+  {
+    "id": "oneplus-brickmode",
+    "type": "package",
+    "name": "Zen Mode",
+    "package": "com.oneplus.brickmode",
+    "risk": "low",
+    "brands": ["oneplus", "oppo", "realme"],
+    "group": "oem-apps",
+    "why": "Focus mode that some ColorOS builds surface as a home screen widget."
+  },
+  {
+    "id": "coloros-gamespace",
+    "type": "package",
+    "name": "Game Space",
+    "package": "com.coloros.gamespace",
+    "risk": "medium",
+    "brands": ["oppo", "realme", "oneplus"],
+    "group": "oem-apps",
+    "why": "Game overlay and performance mode. Games launch normally without it."
+  },
+  {
+    "id": "huawei-browser",
+    "type": "package",
+    "name": "Huawei Browser",
+    "package": "com.huawei.browser",
+    "risk": "medium",
+    "brands": ["huawei", "honor"],
+    "group": "oem-apps",
+    "why": "Default browser on EMUI/HarmonyOS builds; set another browser before disabling."
+  },
+  {
+    "id": "huawei-appgallery",
+    "type": "package",
+    "name": "AppGallery",
+    "package": "com.huawei.appmarket",
+    "risk": "medium",
+    "brands": ["huawei", "honor"],
+    "group": "oem-store",
+    "why": "On Huawei phones without Google services this is the only update channel for core apps."
+  },
+  {
+    "id": "amazon-appmanager",
+    "type": "package",
+    "name": "Amazon App Manager",
+    "package": "com.amazon.appmanager",
+    "risk": "low",
+    "group": "oem-apps",
+    "why": "Silent updater for Amazon preloads; only present on some carrier models."
+  },
+  {
+    "id": "amazon-kindle",
+    "type": "package",
+    "name": "Amazon Kindle",
+    "package": "com.amazon.kindle",
+    "risk": "low",
+    "group": "oem-apps",
+    "why": "Preloaded reader on Amazon-sold devices."
+  },
+  {
+    "id": "lineage-jelly",
+    "type": "package",
+    "name": "Jelly browser",
+    "package": "org.lineageos.jelly",
+    "risk": "medium",
+    "roms": ["lineageos"],
+    "group": "custom-rom",
+    "why": "LineageOS system browser; links fall back to whichever browser you install."
+  },
+  {
+    "id": "lineage-eleven",
+    "type": "package",
+    "name": "Eleven music player",
+    "package": "org.lineageos.eleven",
+    "risk": "low",
+    "roms": ["lineageos"],
+    "group": "custom-rom",
+    "why": "LineageOS music app that ships with the ROM."
+  },
+  {
+    "id": "lineage-recorder",
+    "type": "package",
+    "name": "Recorder",
+    "package": "org.lineageos.recorder",
+    "risk": "low",
+    "roms": ["lineageos"],
+    "group": "custom-rom",
+    "why": "LineageOS sound recorder; disabling also removes its quick-settings tile."
+  },
+  {
+    "id": "lineage-etar",
+    "type": "package",
+    "name": "Etar calendar",
+    "package": "org.lineageos.etar",
+    "risk": "low",
+    "roms": ["lineageos"],
+    "group": "custom-rom",
+    "why": "The calendar app LineageOS bundles instead of Google Calendar."
+  },
+  {
+    "id": "aosp-traceur",
+    "type": "package",
+    "name": "System Tracing",
+    "package": "com.android.traceur",
+    "risk": "low",
+    "roms": ["lineageos", "aosp"],
+    "group": "custom-rom",
+    "why": "Developer tracing app; adb shell perfetto still works without it."
+  }
+]

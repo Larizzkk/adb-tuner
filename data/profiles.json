@@ -1,0 +1,22 @@
+{
+  "safe": {
+    "maxRisk": "low",
+    "types": ["setting", "command"],
+    "description": "Reversible UI and developer tweaks only. No packages touched."
+  },
+  "tune": {
+    "maxRisk": "medium",
+    "types": ["setting", "command"],
+    "description": "Hidden settings, including medium-risk ones like heads-up notifications."
+  },
+  "debloat": {
+    "maxRisk": "medium",
+    "types": ["package"],
+    "description": "Disables preinstalled apps for user 0. Nothing is uninstalled."
+  },
+  "everything": {
+    "maxRisk": "high",
+    "types": ["setting", "command", "package"],
+    "description": "All applicable rules, including high-risk ones. Read the plan before confirming."
+  }
+}
