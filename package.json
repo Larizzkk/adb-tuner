@@ -1,0 +1,28 @@
+{
+  "name": "adbtune",
+  "version": "1.2.0",
+  "description": "Tune hidden Android settings and disable preinstalled bloatware over ADB, with snapshots and rollback.",
+  "type": "module",
+  "bin": {
+    "adbtune": "bin/adbtune.js"
+  },
+  "scripts": {
+    "start": "node bin/adbtune.js",
+    "ui": "node bin/adbtune.js ui",
+    "setup": "node bin/adbtune.js setup",
+    "checkpoint": "node bin/adbtune.js checkpoint",
+    "scan": "node bin/adbtune.js scan",
+    "list": "node bin/adbtune.js list",
+    "status": "node bin/adbtune.js status"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "picocolors": "^1.1.1",
+    "yauzl": "^3.4.0"
+  },
+  "license": "MIT",
+  "private": true
+}
